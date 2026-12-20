@@ -12,3 +12,4 @@
 *.ico binary
 *.avif binary
 *.pdf binary
+docs/coverage-migration/source/* -text

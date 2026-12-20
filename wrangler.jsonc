@@ -1,10 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "serviciomunguia-web",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-08-12",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "COVERAGE_DB",
+      "database_name": "serviciomunguia-coverage",
+      // PLACEHOLDER: the PM replaces this with the real D1 database_id after
+      // provisioning it. Do not deploy until then (PD-62).
+      "database_id": "REPLACE_WITH_COVERAGE_DB_DATABASE_ID"
+    }
+  ],
   "routes": [
     {
       "pattern": "new.serviciomunguia.com",

@@ -7,9 +7,10 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "dev": "eleventy --serve",
-    "build": "eleventy"
+    "build": "eleventy",
+    "coverage:seed": "node scripts/coverage/seed.mjs"
   },
   "repository": {
     "type": "git",
@@ -25,6 +26,8 @@
   "homepage": "https://github.com/julymreko/serviciomunguia-web#readme",
   "devDependencies": {
     "@11ty/eleventy": "3.1.6",
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "vitest": "4.1.12",
     "wrangler": "^4.122.0"
   },
   "dependencies": {
