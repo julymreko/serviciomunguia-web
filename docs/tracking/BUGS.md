@@ -211,3 +211,48 @@ Test record, ACC-05.
 
 Closed Date:
 UNDEFINED
+
+ID:
+BUG-006
+
+Status:
+OPEN
+
+Severity:
+LOW (reason: visual layout defect in the Desktop Hero; no functional failure, the pagination dots keep working)
+
+Phase:
+05 — Hero (Phase 04 baseline, found during Phase 05 review)
+
+Milestone:
+UNDEFINED
+
+Summary:
+On Desktop the Hero pagination dots do not sit below the title and subtitle; their position relative to the text depends on the viewport height.
+
+Expected Behavior:
+Product Manager decision 2026-12-20: on Desktop the order is card, then title and subtitle, then the pagination dots below the text, on the dark page background.
+
+Actual Behavior:
+`.sm-hero__content` (title and subtitle) is anchored to the bottom of `.sm-hero__wrapper` (`bottom: 24px`), while `.sm-hero__pagination` is anchored to the bottom of the carousel card (`.sm-hero__controls`, `bottom: 20px`, inside `.sm-hero__media` with `overflow: hidden`). At 1920 x 1080 and 1440 x 900 the text sits below the card (about 93 px at 1080 px height) and the dots sit inside the card, above the text. In short windows and around 1024 px the text rises over the card and the dots end up below the text, the opposite order. Same markup, CSS and `hero-carousel.js` in `new.serviciomunguia.com` and in the local build (identical hashes for `hero-carousel.js` and the Swiper CSS; identical pagination rules in `main.css`).
+
+Evidence:
+Product Manager report 2026-12-20 (new.serviciomunguia.com versus 127.0.0.1:8787). Measurements at 1920 x 1080: carousel 402,220,1100,640; title y 953; subtitle y 1029; pagination y 808 (inside the card). Viewport emulation test in the local build: moving `.sm-hero__pagination` to `.sm-hero__wrapper` (absolute, bottom 20px, centered) and raising `.sm-hero__content` to `bottom: 64px` gives the expected order, but the dots shrink to the Swiper default 8 px because their size rules are scoped to `#sm-hero-carousel .swiper-pagination-bullet`. Nothing was saved in the repository.
+
+Related Test IDs:
+NONE
+
+Required Action:
+Separate task under its own decision (PD number pending), with an explicit scope: move the pagination container out of the carousel for Desktop (min-width 992px) in `hero-media.njk`, adjust the bullet selectors (append-only override in `main.css`, baseline untouched), keep the Mobile vertical dots at the right inside the card as they are, and decide the 992 to 1024 px range. Pending Product Manager answers: apply only on Desktop (recommended) and treatment of 992 to 1024 px. Not authorized yet.
+
+Resolution:
+UNDEFINED
+
+Verified By:
+UNDEFINED
+
+Verification Evidence:
+UNDEFINED
+
+Closed Date:
+UNDEFINED

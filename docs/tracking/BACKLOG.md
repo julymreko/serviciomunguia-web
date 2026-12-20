@@ -12,6 +12,7 @@ Sections to build before the production release, one per phase, in the approved 
 
 - Item 68 — decide the deployment of the Phase 04 state to `new.serviciomunguia.com` (needs explicit Product Manager authorization, PD-59).
 - Item 69 — define the Zonas de cobertura phase (PD-55 order).
+- Item (number pending in the Product Manager's tracking sheet) — BUG-006: on Desktop move the Hero pagination dots below the title and subtitle (card, text, dots). Needs its own decision, spec and contract; open questions: Desktop only (recommended) and the 992 to 1024 px range. Not authorized.
 
 After the production release (PD-48):
 
