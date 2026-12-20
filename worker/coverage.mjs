@@ -19,7 +19,7 @@ export class CoverageConfigurationError extends Error {
 }
 
 const COVERAGE_SQL = `SELECT
-    p.postal_code, p.state_code, p.municipality_code, p.zone_key,
+    p.postal_code, p.state_code, p.municipality_code, p.zone_key, p.quote_required,
     m.state_name, m.state_slug, m.municipality_name, m.municipality_slug,
     m.has_internal_page
   FROM coverage_postal_codes p
@@ -50,6 +50,16 @@ export function compareSettlements(a, b) {
   );
 }
 
+function customQuote(postalCode) {
+  return {
+    status: 'custom_quote',
+    covered: false,
+    quote_required: true,
+    postal_code: postalCode,
+    message: 'La ubicación requiere validación y cotización personalizada.',
+  };
+}
+
 export async function getCoverageByPostalCode(db, rawPostalCode) {
   const postalCode = String(rawPostalCode).trim();
   if (!POSTAL_CODE_RE.test(postalCode)) {
@@ -58,15 +68,10 @@ export async function getCoverageByPostalCode(db, rawPostalCode) {
 
   const coverage = await db.prepare(COVERAGE_SQL).bind(postalCode).first();
 
-  // Valid postal code outside the four configured zones.
-  if (!coverage) {
-    return {
-      status: 'custom_quote',
-      covered: false,
-      quote_required: true,
-      postal_code: postalCode,
-      message: 'La ubicación requiere validación y cotización personalizada.',
-    };
+  // Valid postal code outside the four configured zones, or an extreme case
+  // of its zone (PD-63): same custom_quote body, before zone/settlement checks.
+  if (!coverage || Number(coverage.quote_required) === 1) {
+    return customQuote(postalCode);
   }
 
   const zoneKey = Number(coverage.zone_key);

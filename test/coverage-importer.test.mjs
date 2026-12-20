@@ -2,9 +2,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildDataset, CoverageImportError, parseCsv } from '../scripts/coverage/dataset.mjs';
-import { applySeed, clearTables, count, dumpTables } from './helpers.mjs';
-import { buildZones } from '../scripts/coverage/dataset.mjs';
-import { buildSeedStatements } from '../scripts/coverage/sql.mjs';
+import { applySeed, clearTables, count, dumpTables, seedStatementsFor } from './helpers.mjs';
 
 const lines = () => env.TEST_COVERAGE_CSV.split('\r\n');
 const header = () => lines()[0].split(',');
@@ -21,8 +19,7 @@ function mutate(lineIndex, column, value) {
 
 // Import = parse/validate everything, then write one batch. Mirrors the CLI.
 async function importCsv(csvText) {
-  const statements = buildSeedStatements(buildDataset(csvText), buildZones(env.TEST_COVERAGE_ZONES));
-  await applySeed(statements);
+  await applySeed(seedStatementsFor(csvText));
 }
 
 async function expectAbortWithoutWrites(csvText, messagePattern) {

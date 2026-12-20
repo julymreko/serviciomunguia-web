@@ -255,7 +255,34 @@ export function buildDataset(csvText) {
   return { rowsRead, municipalities, postalCodes, settlements };
 }
 
-// Validates sm-coverage-zones.json (exact values; active from the JSON).
+// Validates extreme-thresholds.json (PD-63): { "<zone_key>": <km> }, inclusive.
+// Zones without an entry have no extreme cases.
+export function buildThresholds(thresholdsJsonText) {
+  const raw = JSON.parse(thresholdsJsonText);
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new CoverageImportError('extreme thresholds JSON must be an object');
+  }
+  const thresholds = new Map();
+  for (const [key, km] of Object.entries(raw)) {
+    if (!['1', '2', '3', '4'].includes(key)) {
+      throw new CoverageImportError(`extreme threshold zone must be 1-4 (${key})`);
+    }
+    if (typeof km !== 'number' || !Number.isFinite(km) || km < 0) {
+      throw new CoverageImportError(`extreme threshold for zone ${key} must be a non-negative number`);
+    }
+    thresholds.set(Number(key), km);
+  }
+  return thresholds;
+}
+
+// PD-63: extreme case when the zone has a threshold and distance >= threshold.
+export function isExtremeCase(postalCode, thresholds) {
+  const threshold = thresholds.get(postalCode.zone_key);
+  return threshold !== undefined && Number(postalCode.distance_km) >= threshold;
+}
+
+// Validates the zones JSON (docs/coverage-migration/zones.json; exact values,
+// active from the JSON).
 export function buildZones(zonesJsonText) {
   const zones = JSON.parse(zonesJsonText);
   if (!Array.isArray(zones)) throw new CoverageImportError('zones JSON must be an array');

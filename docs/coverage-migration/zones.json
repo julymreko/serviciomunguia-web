@@ -1,0 +1,38 @@
+[
+    {
+        "key": 1,
+        "active": true,
+        "name": "Zona 1",
+        "slug": "zona-1",
+        "visit_fee": 200,
+        "travel_time_approx_minutes": 60,
+        "short_description": "Cobertura cercana dentro de las principales áreas de atención de Servicio Munguía."
+    },
+    {
+        "key": 2,
+        "active": true,
+        "name": "Zona 2",
+        "slug": "zona-2",
+        "visit_fee": 300,
+        "travel_time_approx_minutes": 75,
+        "short_description": "Cobertura intermedia con tarifa y desplazamiento definidos según el código postal."
+    },
+    {
+        "key": 3,
+        "active": true,
+        "name": "Zona 3",
+        "slug": "zona-3",
+        "visit_fee": 350,
+        "travel_time_approx_minutes": 130,
+        "short_description": "Cobertura ampliada sujeta a disponibilidad y validación del código postal."
+    },
+    {
+        "key": 4,
+        "active": true,
+        "name": "Zona 4",
+        "slug": "zona-4",
+        "visit_fee": 400,
+        "travel_time_approx_minutes": 200,
+        "short_description": "Cobertura extendida con mayor tiempo aproximado de desplazamiento."
+    }
+]

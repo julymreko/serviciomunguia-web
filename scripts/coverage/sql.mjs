@@ -4,6 +4,8 @@
 // friendly). No BEGIN/COMMIT: D1 rejects explicit transaction statements; the
 // caller applies the statements as one batch.
 
+import { isExtremeCase } from './dataset.mjs';
+
 const CHUNK = 100;
 
 export function sqlLiteral(value) {
@@ -44,13 +46,19 @@ const isDistinct = (cols, table) =>
   cols.map((c) => `${table}.${c} IS NOT excluded.${c}`).join(' OR ');
 
 // Returns an array of single-line SQL statements, in deterministic order.
-export function buildSeedStatements(dataset, zones) {
+// thresholds: Map<zone_key, km> from buildThresholds (PD-63 extreme cases).
+export function buildSeedStatements(dataset, zones, thresholds) {
+  if (!(thresholds instanceof Map)) throw new Error('thresholds (Map) is required');
   const zoneRows = [...zones].sort(byKey((z) => z.zone_key));
   const municipalityRows = [...dataset.municipalities.values()].sort(
     byKey((m) => `${m.state_code}|${m.municipality_code}`),
   );
   const postalRows = [...dataset.postalCodes.values()]
-    .map((p) => ({ ...p, distance_km: Number(p.distance_km) }))
+    .map((p) => ({
+      ...p,
+      distance_km: Number(p.distance_km),
+      quote_required: isExtremeCase(p, thresholds) ? 1 : 0,
+    }))
     .sort(byKey((p) => p.postal_code));
   const settlementRows = [...dataset.settlements.values()].sort(
     byKey((s) => `${s.postal_code}|${s.settlement_type_code}|${s.settlement_name}`),
@@ -58,7 +66,7 @@ export function buildSeedStatements(dataset, zones) {
 
   const zoneCols = ['name', 'slug', 'visit_fee', 'travel_time_approx_minutes', 'short_description', 'active'];
   const muniCols = ['state_name', 'state_slug', 'municipality_name', 'municipality_slug', 'has_internal_page'];
-  const postalCols = ['state_code', 'municipality_code', 'zone_key'];
+  const postalCols = ['state_code', 'municipality_code', 'zone_key', 'quote_required'];
   const settlementCols = ['settlement_type', 'settlement_type_slug', 'settlement_slug', 'sort_key'];
 
   return [

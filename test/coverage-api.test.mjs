@@ -2,13 +2,15 @@
 import { env, exports } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import worker from '../worker/index.mjs';
-import { applySeed, clearTables, count, dumpTables } from './helpers.mjs';
+import { buildDataset, buildThresholds, buildZones } from '../scripts/coverage/dataset.mjs';
+import { buildSeedStatements } from '../scripts/coverage/sql.mjs';
+import { applySeed, clearTables, count, dumpTables, THRESHOLDS_JSON_TEXT, ZONES_JSON_TEXT } from './helpers.mjs';
 
 const ZONES = {
-  1: { key: 1, name: 'Zona 1', slug: 'zona-1', visit_fee: 200, travel_time_approx_minutes: 120, short_description: 'Cobertura cercana dentro de las principales áreas de atención de Servicio Munguía.' },
-  2: { key: 2, name: 'Zona 2', slug: 'zona-2', visit_fee: 300, travel_time_approx_minutes: 120, short_description: 'Cobertura intermedia con tarifa y desplazamiento definidos según el código postal.' },
-  3: { key: 3, name: 'Zona 3', slug: 'zona-3', visit_fee: 350, travel_time_approx_minutes: 180, short_description: 'Cobertura ampliada sujeta a disponibilidad y validación del código postal.' },
-  4: { key: 4, name: 'Zona 4', slug: 'zona-4', visit_fee: 400, travel_time_approx_minutes: 360, short_description: 'Cobertura extendida con mayor tiempo aproximado de desplazamiento.' },
+  1: { key: 1, name: 'Zona 1', slug: 'zona-1', visit_fee: 200, travel_time_approx_minutes: 60, short_description: 'Cobertura cercana dentro de las principales áreas de atención de Servicio Munguía.' },
+  2: { key: 2, name: 'Zona 2', slug: 'zona-2', visit_fee: 300, travel_time_approx_minutes: 75, short_description: 'Cobertura intermedia con tarifa y desplazamiento definidos según el código postal.' },
+  3: { key: 3, name: 'Zona 3', slug: 'zona-3', visit_fee: 350, travel_time_approx_minutes: 130, short_description: 'Cobertura ampliada sujeta a disponibilidad y validación del código postal.' },
+  4: { key: 4, name: 'Zona 4', slug: 'zona-4', visit_fee: 400, travel_time_approx_minutes: 200, short_description: 'Cobertura extendida con mayor tiempo aproximado de desplazamiento.' },
 };
 
 const EDOMEX = { code: '15', name: 'Estado de México', slug: 'estado-de-mexico' };
@@ -34,6 +36,16 @@ const covered = (postal_code, state, municipality, zone, types) => ({
   type_selection_required: types.length > 1,
   settlement_types: types,
 });
+
+function customQuote(postal_code) {
+  return {
+    status: 'custom_quote',
+    covered: false,
+    quote_required: true,
+    postal_code,
+    message: 'La ubicación requiere validación y cotización personalizada.',
+  };
+}
 
 const EXPECTED = {
   '01000': covered(
@@ -74,13 +86,65 @@ const EXPECTED = {
       ]),
     ],
   ),
-  99999: {
-    status: 'custom_quote',
-    covered: false,
-    quote_required: true,
-    postal_code: '99999',
-    message: 'La ubicación requiere validación y cotización personalizada.',
-  },
+  // PD-63 standard-coverage samples, one per zone.
+  '01049': covered(
+    '01049',
+    { code: '09', name: 'Ciudad de México', slug: 'ciudad-de-mexico' },
+    { code: '010', name: 'Álvaro Obregón', slug: 'alvaro-obregon', has_internal_page: true },
+    ZONES[1],
+    [type('28', 'Pueblo', 'pueblo', [['Tlacopac', 'tlacopac']])],
+  ),
+  55614: covered(
+    '55614',
+    EDOMEX,
+    { code: '120', name: 'Zumpango', slug: 'zumpango', has_internal_page: false },
+    ZONES[2],
+    [
+      type('09', 'Colonia', 'colonia', [['Los Romeros', 'los-romeros']]),
+      type('21', 'Fraccionamiento', 'fraccionamiento', [
+        ['Brisas del Valle', 'brisas-del-valle'],
+        ['El Nido', 'el-nido'],
+        ['Jardines de Girasoles', 'jardines-de-girasoles'],
+        ['Jardines de la Laguna', 'jardines-de-la-laguna'],
+        ['La Trinidad', 'la-trinidad'],
+        ['Nuevo Zumpango', 'nuevo-zumpango'],
+        ['Nuevo Zumpango II', 'nuevo-zumpango-ii'],
+        ['Santa María', 'santa-maria'],
+        ['Solares', 'solares'],
+        ['Valle de los Lirios', 'valle-de-los-lirios'],
+        ['Villas de la Laguna', 'villas-de-la-laguna'],
+        ['Villas de Zumpango', 'villas-de-zumpango'],
+      ]),
+      type('31', 'Unidad habitacional', 'unidad-habitacional', [['Rinconada de La Laguna', 'rinconada-de-la-laguna']]),
+    ],
+  ),
+  54256: covered(
+    '54256',
+    EDOMEX,
+    { code: '045', name: 'Jilotepec', slug: 'jilotepec', has_internal_page: false },
+    ZONES[3],
+    [
+      type('28', 'Pueblo', 'pueblo', [
+        ['Agua Escondida', 'agua-escondida'],
+        ['Las Huertas', 'las-huertas'],
+        ['Xhixhata', 'xhixhata'],
+      ]),
+      type('29', 'Ranchería', 'rancheria', [['Santa Martha de la Cruz', 'santa-martha-de-la-cruz']]),
+    ],
+  ),
+  51208: covered(
+    '51208',
+    EDOMEX,
+    { code: '110', name: 'Valle de Bravo', slug: 'valle-de-bravo', has_internal_page: false },
+    ZONES[4],
+    [type('28', 'Pueblo', 'pueblo', [['La Candelaria', 'la-candelaria']])],
+  ),
+  99999: customQuote('99999'),
+  // PD-63 extreme cases: same body as an unknown postal code.
+  12930: customQuote('12930'),
+  12400: customQuote('12400'),
+  14900: customQuote('14900'),
+  51590: customQuote('51590'),
 };
 
 const INVALID_BODY = {
@@ -276,6 +340,83 @@ describe('unexpected errors (A4)', () => {
         data: { status: 500 },
       }),
     );
+  });
+});
+
+describe('PD-63 zone values and extreme cases', () => {
+  const THRESHOLDS = { 1: 30, 4: 130 };
+
+  it('flags exactly 91 postal codes (8 in Zona 1, 83 in Zona 4)', async () => {
+    expect(await count('SELECT COUNT(*) FROM coverage_postal_codes WHERE quote_required = 1')).toBe(91);
+    const { results } = await env.COVERAGE_DB
+      .prepare('SELECT zone_key, SUM(quote_required) AS n FROM coverage_postal_codes GROUP BY zone_key ORDER BY zone_key')
+      .all();
+    expect(results).toEqual([
+      { zone_key: 1, n: 8 },
+      { zone_key: 2, n: 0 },
+      { zone_key: 3, n: 0 },
+      { zone_key: 4, n: 83 },
+    ]);
+    const { results: z1 } = await env.COVERAGE_DB
+      .prepare(`SELECT m.municipality_name AS name, COUNT(*) AS n FROM coverage_postal_codes p
+        JOIN coverage_municipalities m ON m.state_code = p.state_code AND m.municipality_code = p.municipality_code
+        WHERE p.quote_required = 1 AND p.zone_key = 1 GROUP BY m.municipality_name ORDER BY m.municipality_name`)
+      .all();
+    expect(z1).toEqual([
+      { name: 'Milpa Alta', n: 7 },
+      { name: 'Tlalpan', n: 1 },
+    ]);
+  });
+
+  it('flags a postal code if and only if distance >= its zone threshold', async () => {
+    expect(JSON.parse(THRESHOLDS_JSON_TEXT)).toEqual({ 1: 30, 4: 130 });
+    for (const [zone, km] of Object.entries(THRESHOLDS)) {
+      expect(
+        await count(`SELECT COUNT(*) FROM coverage_postal_codes WHERE zone_key = ${zone} AND quote_required = 1 AND distance_km < ${km}`),
+      ).toBe(0);
+      expect(
+        await count(`SELECT COUNT(*) FROM coverage_postal_codes WHERE zone_key = ${zone} AND quote_required = 0 AND distance_km >= ${km}`),
+      ).toBe(0);
+    }
+    expect(await count('SELECT COUNT(*) FROM coverage_postal_codes WHERE zone_key IN (2, 3) AND quote_required = 1')).toBe(0);
+  });
+
+  it('zone table equals zones.json (fees unchanged, minutes 60 / 75 / 130 / 200)', async () => {
+    const { results } = await env.COVERAGE_DB.prepare('SELECT * FROM coverage_zones ORDER BY zone_key').all();
+    expect(results).toEqual(buildZones(ZONES_JSON_TEXT));
+    expect(results.map((z) => z.visit_fee)).toEqual([200, 300, 350, 400]);
+    expect(results.map((z) => z.travel_time_approx_minutes)).toEqual([60, 75, 130, 200]);
+  });
+
+  it('adds no response field: top-level keys unchanged, distance_km never present', async () => {
+    const STANDARD_KEYS = ['status', 'covered', 'quote_required', 'postal_code', 'state', 'municipality', 'zone', 'settlement_type_count', 'type_selection_required', 'settlement_types'];
+    const QUOTE_KEYS = ['status', 'covered', 'quote_required', 'postal_code', 'message'];
+    for (const postalCode of Object.keys(EXPECTED)) {
+      const text = await (await get(`/api/coverage/${postalCode}`)).text();
+      expect(text).not.toContain('distance_km');
+      const body = JSON.parse(text);
+      if (body.status === 'standard_coverage') {
+        expect(Object.keys(body), postalCode).toEqual(STANDARD_KEYS);
+        expect(body.quote_required).toBe(false);
+      } else {
+        expect(Object.keys(body), postalCode).toEqual(QUOTE_KEYS);
+      }
+    }
+  });
+
+  it('re-seeding a database seeded with the pre-PD-63 values updates minutes and flags without deletes', async () => {
+    await clearTables();
+    const dataset = buildDataset(env.TEST_COVERAGE_CSV);
+    // M05-01-CV-01 state: historical zone values, no extreme thresholds.
+    await applySeed(buildSeedStatements(dataset, buildZones(env.TEST_COVERAGE_ZONES), new Map()));
+    expect(await count('SELECT COUNT(*) FROM coverage_postal_codes WHERE quote_required = 1')).toBe(0);
+    expect(await count('SELECT travel_time_approx_minutes FROM coverage_zones WHERE zone_key = 1')).toBe(120);
+
+    await applySeed(buildSeedStatements(dataset, buildZones(ZONES_JSON_TEXT), buildThresholds(THRESHOLDS_JSON_TEXT)));
+    expect(await count('SELECT COUNT(*) FROM coverage_postal_codes WHERE quote_required = 1')).toBe(91);
+    expect(await count('SELECT group_concat(travel_time_approx_minutes) FROM (SELECT * FROM coverage_zones ORDER BY zone_key)')).toBe('60,75,130,200');
+    expect(await count('SELECT COUNT(*) FROM coverage_postal_codes')).toBe(3394);
+    expect(await count('SELECT COUNT(*) FROM coverage_settlements')).toBe(9890);
   });
 });
 

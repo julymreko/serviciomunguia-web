@@ -1,6 +1,19 @@
 import { env } from 'cloudflare:workers';
-import { buildDataset, buildZones } from '../scripts/coverage/dataset.mjs';
+import { buildDataset, buildThresholds, buildZones } from '../scripts/coverage/dataset.mjs';
 import { buildSeedStatements } from '../scripts/coverage/sql.mjs';
+// Canonical zone values (PD-63) and extreme thresholds, as read by the seed CLI.
+import ZONES_JSON_TEXT from '../docs/coverage-migration/zones.json?raw';
+import THRESHOLDS_JSON_TEXT from '../scripts/coverage/extreme-thresholds.json?raw';
+
+export { ZONES_JSON_TEXT, THRESHOLDS_JSON_TEXT };
+
+export function seedStatementsFor(csvText) {
+  return buildSeedStatements(
+    buildDataset(csvText),
+    buildZones(ZONES_JSON_TEXT),
+    buildThresholds(THRESHOLDS_JSON_TEXT),
+  );
+}
 
 export const TABLES = [
   'coverage_zones',
@@ -10,9 +23,7 @@ export const TABLES = [
 ];
 
 export function seedStatementsFromSource() {
-  const dataset = buildDataset(env.TEST_COVERAGE_CSV);
-  const zones = buildZones(env.TEST_COVERAGE_ZONES);
-  return buildSeedStatements(dataset, zones);
+  return seedStatementsFor(env.TEST_COVERAGE_CSV);
 }
 
 // Applies the generated seed as one D1 batch (single implicit transaction).
