@@ -20,6 +20,7 @@ if (heroCarousel) {
 
     const slides = heroCarousel.querySelector(".sm-hero__slides");
     const pagination = heroCarousel.querySelector(".sm-hero__pagination");
+    const stagePagination = document.querySelector(".sm-hero__stage-pagination");
     const autoplayToggle = heroCarousel.querySelector(".sm-hero__autoplay-toggle");
     const autoplayIcon = heroCarousel.querySelector(".sm-hero__autoplay-icon");
     const heroTitle = document.querySelector("#sm-hero-slide-title");
@@ -42,6 +43,10 @@ if (heroCarousel) {
       pagination.classList.add("swiper-pagination");
     }
 
+    if (stagePagination) {
+      stagePagination.classList.add("swiper-pagination");
+    }
+
     const swiper = new Swiper(heroCarousel, {
       modules: [Autoplay, Pagination, EffectCoverflow, A11y],
       effect: "coverflow",
@@ -59,7 +64,7 @@ if (heroCarousel) {
         pauseOnMouseEnter: false
       },
       pagination: {
-        el: pagination,
+        el: stagePagination ? [pagination, stagePagination] : pagination,
         clickable: true
       },
       coverflowEffect: {

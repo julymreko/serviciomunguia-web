@@ -216,7 +216,7 @@ ID:
 BUG-006
 
 Status:
-OPEN
+RESOLVED
 
 Severity:
 LOW (reason: visual layout defect in the Desktop Hero; no functional failure, the pagination dots keep working)
@@ -225,7 +225,7 @@ Phase:
 05 — Hero (Phase 04 baseline, found during Phase 05 review)
 
 Milestone:
-UNDEFINED
+M05-06-HE-01 — Hero desktop pagination below the text (PD-73)
 
 Summary:
 On Desktop the Hero pagination dots do not sit below the title and subtitle; their position relative to the text depends on the viewport height.
@@ -243,16 +243,16 @@ Related Test IDs:
 NONE
 
 Required Action:
-Separate task under its own decision (PD number pending), with an explicit scope: move the pagination container out of the carousel for Desktop (min-width 992px) in `hero-media.njk`, adjust the bullet selectors (append-only override in `main.css`, baseline untouched), keep the Mobile vertical dots at the right inside the card as they are, and decide the 992 to 1024 px range. Pending Product Manager answers: apply only on Desktop (recommended) and treatment of 992 to 1024 px. Not authorized yet.
+Done under PD-73 and task M05-06-HE-01 (see Resolution). Remaining step: include it in the next deployment once Gate G-1 passes and the Product Manager authorizes it.
 
 Resolution:
-UNDEFINED
+Fixed in the local build (2026-12-20). From 1025 px up, a second pagination container `.sm-hero__stage-pagination` below the title and subtitle receives the same Swiper bullets as the in-card one (hidden from 1025 px); the card height adapts to the viewport (`clamp(440px, calc(100svh - 250px), 640px)`). Widths up to 1024 px, including Mobile, are unchanged. Not deployed: `new.serviciomunguia.com` still serves the Phase 04 state.
 
 Verified By:
-UNDEFINED
+Claude (reviewer), review-01 of M05-06-HE-01; visual approval by the Product Manager (2026-12-20).
 
 Verification Evidence:
-UNDEFINED
+.coordination/tasks/M05-06-HE-01/review-01.md (geometry at 1920x1080, 1440x900, 1366x768, 1280x720, 1025x768, 1024x768 and 390x844; bullet sync, click and pause; no console errors). The `.coordination/` folder is not tracked by Git.
 
 Closed Date:
 UNDEFINED

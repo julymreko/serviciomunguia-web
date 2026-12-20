@@ -4442,3 +4442,49 @@ body.sm-menu-open .sm-menu-trigger-layer::before {
   }
 }
 
+/* ===== Hero desktop pagination below the text (PD-73) ===== */
+.sm-hero__stage-pagination {
+  display: none;
+}
+
+@media (min-width: 1025px) {
+  .sm-hero__wrapper {
+    --sm-hero-carousel-height: clamp(440px, calc(100svh - 250px), 640px);
+  }
+
+  .sm-hero__controls .sm-hero__pagination {
+    display: none;
+  }
+
+  .sm-hero__content {
+    position: static;
+    margin-top: 24px;
+    padding-inline: 0;
+  }
+
+  .sm-hero__stage-pagination {
+    display: flex;
+    position: static;
+    justify-content: center;
+    width: 100%;
+    height: 20px;
+    margin-top: 16px;
+    transform: none;
+  }
+
+  .sm-hero__stage-pagination .swiper-pagination-bullet {
+    width: 20px;
+    height: 20px;
+    margin: 0 4px;
+    border-radius: 999px;
+    opacity: 1;
+    background: rgba(104, 120, 255, 0.42);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+  }
+
+  .sm-hero__stage-pagination .swiper-pagination-bullet-active {
+    width: 60px;
+    background: var(--sm-primary);
+  }
+}
+
