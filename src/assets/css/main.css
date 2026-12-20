@@ -4281,3 +4281,29 @@ body.sm-menu-open .sm-menu-trigger-layer::before {
   }
 }
 
+/* ===== Servicios scroll reveal (PD-71) ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .sm-services-section.is-enhanced [data-sm-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 480ms ease-out, transform 480ms ease-out;
+  }
+
+  .sm-services-section.is-enhanced [data-sm-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sm-services-section.is-enhanced .sm-service-card[data-sm-reveal]:nth-child(1) {
+    transition-delay: 0ms;
+  }
+
+  .sm-services-section.is-enhanced .sm-service-card[data-sm-reveal]:nth-child(2) {
+    transition-delay: 70ms;
+  }
+
+  .sm-services-section.is-enhanced .sm-service-card[data-sm-reveal]:nth-child(3) {
+    transition-delay: 140ms;
+  }
+}
+
