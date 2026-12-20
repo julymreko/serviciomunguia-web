@@ -22,19 +22,16 @@ new.serviciomunguia.com
 ## Current Phase
 
 Phase:
-4 — SERVICIOS
+5 — Remaining sections (Zonas de cobertura, Marcas, Contacto, Footer)
 
 Status:
-COMPLETED
+IN PROGRESS
 
 Implementation authorization:
-PM APPROVED — Phase 04 Servicios: PD-56 (scope freeze), PD-57 (M04-03 implementation authorization), PD-58 (M04-04 results, ACC-03 exception accepted) and PD-59 (Phase 04 closure after the M04-05 audit R01 PASS, `docs/audits/PHASE-04-AUDIT-RESULT-2026-11-25-R01.md`). Deployment of the Phase 04 state is NOT AUTHORIZED.
-
-Phase specification:
-docs/phases/PHASE-04-servicios.md
+PM APPROVED — Phase 05 decisions are recorded in `docs/phases/phase-05/`: PD-60 (delivery mode: all four remaining sections are built before the production release, one at a time; gate G-1 formal pre-deployment audit before any production cutover), PD-61 (deployment of the Phase 04 state to `new.serviciomunguia.com` only), PD-62 (task M05-01-CV-01, coverage backend, with three exceptions to PD-60), PD-63 (average travel time per zone 60 / 75 / 130 / 200 minutes; extreme postal codes answer `custom_quote`) and PD-64 (task M05-01-CV-02, applies PD-63 to the backend). Production deployment is NOT AUTHORIZED before G-1 PASS and explicit PM authorization.
 
 Previous phase:
-3 — CÓMO TRABAJAMOS — COMPLETED
+4 — SERVICIOS — COMPLETED (PD-56 to PD-59; specification `docs/phases/PHASE-04-servicios.md`; audit R01 PASS, `docs/audits/PHASE-04-AUDIT-RESULT-2026-11-25-R01.md`)
 
 ## Confirmed Architecture
 
@@ -75,7 +72,7 @@ YES
 
 ## Current Working Item
 
-Phase 04 — Servicios: COMPLETED (PD-59, 2026-11-25). Milestones M04-01 to M04-05 are COMPLETED: extraction (commit `3019910`), PM approval and scope freeze (PD-56, PD-57), implementation (commit `dfc4f96`), independent testing (commit `b558b4b`; 24 tests: PASS 22, FAIL 1 (ACC-03, accepted exception), NOT APPLICABLE 1) and formal audit R01 PASS (commit `9dd20b7`). The Phase 03 history is recorded in `docs/phases/PHASE-03-como-trabajamos.md` and `docs/handoffs/PHASE-03-M03-HANDOFF.md`.
+Phase 05 — Zonas de cobertura. Done and committed (not deployed): coverage backend M05-01-CV-01 (commit `e8915d5`; Worker `GET /api/coverage/:cp`, D1 schema, seed, 36 tests) and M05-01-CV-02 (commit `9273e7d`; PD-63 applied: zone minutes 60 / 75 / 130 / 200, 91 extreme postal codes answer `custom_quote`; 49 tests). Both are PM-approved after review. The Phase 04 Servicios state is live on `new.serviciomunguia.com` (PD-61, commit `4077a66`, `noindex` kept). The Phase 03 and Phase 04 history is recorded in their phase documents under `docs/phases/`.
 
 ## Approved Runtime Baseline
 
@@ -93,7 +90,7 @@ docs/decisions/ADR-006-runtime-version-pinning.md
 
 ## Next Item
 
-Deployment of the Phase 04 state to `new.serviciomunguia.com` is NOT AUTHORIZED and not performed; as far as the repository shows, `new.serviciomunguia.com` still serves the Phase 03 state. The production site is untouched and its release stays blocked until all sections exist (PD-55). The next section in the approved order is Zonas de cobertura; its phase is not defined or authorized. Pending work is in `docs/tracking/BACKLOG.md`.
+M05-02: frontend of the Zonas de cobertura section (needs a Bricks extraction first; the page cards still show the old times and must be corrected to 60 / 75 / 130 / 200 minutes). After it: Marcas, Contacto (the form uses the coverage events and the alert to the administrator for extreme postal codes) and Footer; then gate G-1 and the production cutover plan. The coverage backend is not deployed: the remote D1 database does not exist yet and `wrangler.jsonc` still holds a placeholder `database_id`, so `wrangler deploy` fails until it is provisioned with PM authorization. The production site `serviciomunguia.com` is untouched. Pending work is in `docs/tracking/BACKLOG.md`.
 
 ## Parallel Initiatives
 
