@@ -356,7 +356,7 @@ Approved future section targets:
 Direct actions:
 
 - WhatsApp uses the approved `wa.me` service-diagnostic link.
-- Llamar uses `tel:+525647957364`.
+- Llamar uses `tel:+525515908025`.
 
 The navigation is currently intended for Mobile Portrait and must remain hidden at Desktop, Tablet, and Mobile Landscape breakpoints unless a later PM-approved decision changes that behavior.
 
