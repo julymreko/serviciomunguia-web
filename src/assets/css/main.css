@@ -4488,3 +4488,32 @@ body.sm-menu-open .sm-menu-trigger-layer::before {
   }
 }
 
+/* Marcas warranty link (PD-72 Decision 2) */
+.sm-brands-parts__more {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.sm-brands-parts__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sm-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sm-brands-parts__link:focus-visible {
+  outline: 3px solid var(--sm-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sm-brands-parts__link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
