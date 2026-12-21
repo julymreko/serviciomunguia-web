@@ -143,7 +143,7 @@ function initializeValidator(validator) {
     cta.className = "sm-zone-result__cta";
     cta.textContent = label;
     if (enabled) {
-      cta.setAttribute("href", href || "#contacto");
+      cta.setAttribute("href", href || "#agendar-diagnostico");
     } else {
       cta.setAttribute("aria-disabled", "true");
     }
@@ -152,7 +152,7 @@ function initializeValidator(validator) {
 
   function setCtaEnabled(cta, enabled, href) {
     if (enabled) {
-      cta.setAttribute("href", href || "#contacto");
+      cta.setAttribute("href", href || "#agendar-diagnostico");
       cta.removeAttribute("aria-disabled");
     } else {
       cta.removeAttribute("href");
@@ -293,7 +293,7 @@ function initializeValidator(validator) {
       singleSettlementObj = singleType.settlements[0];
       card.appendChild(createConfirmedRow(singleSettlementObj.name, singleType.name));
       card.appendChild(
-        createCta(MOCKUP.ctaCovered, "#contacto", true)
+        createCta(MOCKUP.ctaCovered, "#agendar-diagnostico", true)
       );
     } else {
       const selection = createElement("div", "sm-zone-result__selection");
@@ -387,7 +387,7 @@ function initializeValidator(validator) {
         );
         confirmedWrap.hidden = false;
         helper.hidden = true;
-        setCtaEnabled(cta, true, "#contacto");
+        setCtaEnabled(cta, true, "#agendar-diagnostico");
         emitSelection(selectedType, selectedSettlement);
       };
 
@@ -436,7 +436,7 @@ function initializeValidator(validator) {
     card.appendChild(
       createElement("p", "sm-zone-result__paragraph", MOCKUP.customParagraph)
     );
-    card.appendChild(createCta(MOCKUP.ctaCustom, "#contacto", true));
+    card.appendChild(createCta(MOCKUP.ctaCustom, "#agendar-diagnostico", true));
     card.appendChild(
       createElement("p", "sm-zone-result__note", MOCKUP.customNote)
     );

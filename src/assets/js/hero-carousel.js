@@ -30,7 +30,7 @@ if (heroCarousel) {
       "Servicios",
       "Cobertura",
       "Marcas",
-      "Contacto"
+      "Agendar diagnóstico"
     ];
 
     slides?.classList.add("swiper-wrapper");

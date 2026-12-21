@@ -13,6 +13,7 @@ Sections to build before the production release, one per phase, in the approved 
 - Item 68 — decide the deployment of the Phase 04 state to `new.serviciomunguia.com` (needs explicit Product Manager authorization, PD-59).
 - Item 69 — define the Zonas de cobertura phase (PD-55 order).
 - Item (number pending in the Product Manager's tracking sheet) — BUG-006: Hero pagination dots below the title and subtitle on Desktop. DONE locally (PD-73, M05-06-HE-01, 2026-12-20); pending deployment after Gate G-1 and Product Manager authorization.
+- Item (number pending in the Product Manager's tracking sheet) — Hero: the slide titles (for example "SERVICIOS") should be clickable and lead to their section; today they are not links. Reported by the Product Manager on 2026-12-21. Needs analysis first: confirm the target section of each slide against the approved reference and decide whether it is a defect (BUG entry) or a new behavior (PD). Not authorized.
 
 After the production release (PD-48):
 
