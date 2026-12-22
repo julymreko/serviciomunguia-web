@@ -131,11 +131,13 @@ function initializeBooking() {
         input.removeAttribute("aria-invalid");
       }
     }
+    renderSummaryError();
   }
 
   function renderSummaryError() {
-    const hasError = state.tried && Object.values(state.errors).some(Boolean);
-    summaryError.textContent = hasError ? MESSAGES.summary : "";
+    if (!Object.values(state.errors).some(Boolean)) state.tried = false;
+    const text = state.tried ? MESSAGES.summary : "";
+    if (summaryError.textContent !== text) summaryError.textContent = text;
   }
 
   function clearAllErrors() {

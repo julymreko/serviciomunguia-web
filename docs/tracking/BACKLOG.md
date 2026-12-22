@@ -4,7 +4,7 @@ All items below are NOT AUTHORIZED unless an item states an authorization. Item 
 
 ## NOW
 
-- Priority HIGH — BUG-007: the message "Revisa los campos marcados." stays after the errors are corrected in the booking assistant (M05-08-AG-01). Reported by the Product Manager on 2026-12-21. Not authorized.
+- UNDEFINED
 
 ## NEXT
 

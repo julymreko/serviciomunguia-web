@@ -357,7 +357,7 @@ ID:
 BUG-007
 
 Status:
-OPEN
+RESOLVED
 
 Severity:
 LOW (reason: a stale message misleads the person, but the step can still be completed and advanced)
@@ -384,16 +384,16 @@ Related Test IDs:
 NONE
 
 Required Action:
-Fix in `booking.js` under a separate authorized task. Priority HIGH (Product Manager, 2026-12-21).
+Done under task M05-09-BG-07 (see Resolution). Remaining step: include it in the next deployment once Gate G-1 passes and the Product Manager authorizes it.
 
 Resolution:
-UNDEFINED
+Fixed in the local build (2026-12-22): `setFieldError()` refreshes the general message, and `renderSummaryError()` clears it when no field error remains; it returns only on "Continuar" or "Enviar solicitud" with errors. Not deployed.
 
 Verified By:
-UNDEFINED
+Claude (reviewer), review-01 of M05-09-BG-07; visual approval by the Product Manager (2026-12-22).
 
 Verification Evidence:
-UNDEFINED
+.coordination/tasks/M05-09-BG-07/review-01.md (build, tests 106/106, steps 1-4 at 1440x900 and 390x844). The `.coordination/` folder is not tracked by Git.
 
 Closed Date:
 UNDEFINED
