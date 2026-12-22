@@ -256,3 +256,50 @@ Verification Evidence:
 
 Closed Date:
 UNDEFINED
+
+### BUG-007
+
+ID:
+BUG-007
+
+Status:
+OPEN
+
+Severity:
+LOW (reason: a stale message misleads the person, but the step can still be completed and advanced)
+
+Phase:
+05 — Agendar diagnóstico
+
+Milestone:
+M05-08-AG-01 — start state and booking assistant
+
+Summary:
+The general message "Revisa los campos marcados." stays after the marked field has been corrected.
+
+Expected Behavior:
+The general message disappears as soon as the last error of the current step is corrected, without pressing "Continuar". It stays while any error remains.
+
+Actual Behavior:
+Press "Continuar" on step 1 with no service selected, then select one: "Elige un servicio." disappears and "Revisa los campos marcados." stays.
+
+Evidence:
+Product Manager report 2026-12-21 (local build). Code reading of `src/assets/js/booking.js`: the service and brand click handlers and the country change handler clear field errors without calling `renderSummaryError()`. The brand and country cases were not reproduced in the browser.
+
+Related Test IDs:
+NONE
+
+Required Action:
+Fix in `booking.js` under a separate authorized task. Priority HIGH (Product Manager, 2026-12-21).
+
+Resolution:
+UNDEFINED
+
+Verified By:
+UNDEFINED
+
+Verification Evidence:
+UNDEFINED
+
+Closed Date:
+UNDEFINED

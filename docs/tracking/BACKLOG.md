@@ -4,7 +4,7 @@ All items below are NOT AUTHORIZED unless an item states an authorization. Item 
 
 ## NOW
 
-- UNDEFINED
+- Priority HIGH — BUG-007: the message "Revisa los campos marcados." stays after the errors are corrected in the booking assistant (M05-08-AG-01). Reported by the Product Manager on 2026-12-21. Not authorized.
 
 ## NEXT
 
@@ -32,6 +32,7 @@ Smart Header and navigation follow-ups (PD-41, PD-42):
 
 ## LATER
 
+- Nice to have (not a defect) — booking assistant, step 3: group the brand chips as in the Marcas section (Coreanas, Americanas, Nacionales, Chinas; labels from PD-69), with "Otra (especificar)" apart at the end. M05-08-AG-01 shows one flat group, as its spec defines. Requested by the Product Manager on 2026-12-22. Not authorized.
 - Item 54 — FIND-022: review the 7 high `npm audit` advisories in development dependencies and decide whether to update any dependency (changes `package.json` and the lockfile; ADR-006 pins Eleventy 3.1.6).
 - Item 55 — remove `src/assets/pipeline-proof.txt` so it stops being published (own task, single allowed path; `/assets/pipeline-proof.txt` will return 404 after the next deploy).
 - After the production release (decision of 2026-11-13, PD-55) — Item 13: repeat the check that the agent sentinel token still blocks a deploy now that a Wrangler login session is stored (PD-54): in an agent environment `npx wrangler whoami` must fail without opening a browser; if it does not, run `wrangler logout` or isolate the Wrangler configuration directory for agents.

@@ -1,0 +1,255 @@
+<section id="agendar-diagnostico" class="sm-booking-section" data-sm-booking>
+  <div class="sm-booking">
+
+    <div class="sm-booking-header">
+      <p class="sm-booking-eyebrow">AGENDAR DIAGNÓSTICO</p>
+      <h2 class="sm-booking-title">Agenda tu diagnóstico a domicilio</h2>
+      <p class="sm-booking-intro">Cuéntanos qué equipo falla y en qué código postal estás. Confirmamos disponibilidad, tarifa y horario antes de agendar.</p>
+    </div>
+
+    <div class="sm-booking-start" data-sm-booking-start>
+      <button type="button" class="sm-booking-start__cta" data-sm-booking-open hidden>Iniciar solicitud</button>
+      <div class="sm-booking-info">
+        <h3 class="sm-booking-info__title">Horario de atención</h3>
+        <p class="sm-booking-info__text">Lunes a domingo · 9:00 – 18:00<br>También puedes contactarnos por</p>
+        <div class="sm-booking-info__actions">
+          <a class="sm-booking-info__link" href="https://wa.me/525515908025?text=Hola%2C%20quiero%20solicitar%20un%20servicio%20de%20diagn%C3%B3stico%20para%20mi%20lavadora%20o%20refrigerador.">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a9.8 9.8 0 0 0-8.4 14.9L2 22l5.2-1.5A10 10 0 1 0 12 2Z"/>
+              <path d="M8.7 7.7c.3-.3.6-.3.8.1l1 2.2c.1.3.1.5-.1.7l-.7.8c-.2.2-.2.4-.1.6.7 1.5 1.8 2.6 3.3 3.3.2.1.4.1.6-.1l.8-1c.2-.2.4-.2.7-.1l2.1 1c.4.2.4.5.2.8-.7 1.1-1.8 1.7-3 1.5-3.9-.6-7.2-3.9-7.8-7.8-.2-1.1.2-2.1 1.2-3Z"/>
+            </svg>WhatsApp
+          </a>
+          <a class="sm-booking-info__link" href="tel:+525515908025">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.6 10.8a15.7 15.7 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2a11 11 0 0 0 3.5.6c.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2.2 2.3Z"/>
+            </svg>Teléfono
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sm-booking-assistant" data-sm-booking-assistant hidden>
+      <div class="sm-booking-card">
+        <div class="sm-booking-steps">
+          <p class="sm-booking-kicker" data-sm-booking-kicker aria-live="polite">1/4 · Tipo de servicio</p>
+          <div class="sm-booking-progress" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" aria-label="Progreso de la solicitud" data-sm-booking-progress>
+            <span class="sm-booking-progress__bar" data-sm-booking-progress-bar></span>
+          </div>
+          <p class="sm-booking-note"><span class="sm-booking-required" aria-hidden="true">*</span> Campo obligatorio</p>
+        </div>
+
+        <div class="sm-booking-step" data-sm-booking-step="1">
+          <h3 class="sm-booking-step__title">¿Qué necesitas?</h3>
+          <p class="sm-booking-step__help">Elige el servicio.<span class="sm-booking-required" aria-hidden="true"> *</span></p>
+          <div class="sm-booking-services" role="group" aria-label="Servicio">
+            <button type="button" class="sm-booking-service" data-sm-booking-service="lavadora" aria-pressed="false">
+              <span class="sm-booking-service__title">Lavadora</span>
+              <span class="sm-booking-service__sub">Diagnóstico y reparación</span>
+            </button>
+            <button type="button" class="sm-booking-service" data-sm-booking-service="refrigerador" aria-pressed="false">
+              <span class="sm-booking-service__title">Refrigerador</span>
+              <span class="sm-booking-service__sub">Diagnóstico y reparación</span>
+            </button>
+            <button type="button" class="sm-booking-service" data-sm-booking-service="mantenimiento" aria-pressed="false">
+              <span class="sm-booking-service__title">Mantenimiento preventivo</span>
+              <span class="sm-booking-service__sub">Para evitar fallas</span>
+            </button>
+          </div>
+          <p class="sm-booking-error" id="sm-booking-err-service" aria-live="polite"></p>
+        </div>
+
+        <div class="sm-booking-step" data-sm-booking-step="2" hidden>
+          <h3 class="sm-booking-step__title">¿Dónde te visitamos?</h3>
+          <p class="sm-booking-step__help">Partimos de tu código postal.</p>
+          <div class="sm-booking-grid">
+            <div class="sm-booking-field">
+              <label class="sm-booking-label" for="sm-booking-cp">Código postal<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-cp" name="postal_code" type="text" inputmode="numeric" maxlength="5" aria-required="true" aria-describedby="sm-booking-err-cp" autocomplete="postal-code">
+              <p class="sm-booking-error" id="sm-booking-err-cp" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field">
+              <label class="sm-booking-label" for="sm-booking-municipality">Estado y municipio o alcaldía<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-municipality" name="state_municipality" type="text" maxlength="100" aria-required="true" aria-describedby="sm-booking-err-municipality">
+              <p class="sm-booking-error" id="sm-booking-err-municipality" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-colony">Colonia<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-colony" name="colony" type="text" maxlength="100" aria-required="true" aria-describedby="sm-booking-err-colony">
+              <p class="sm-booking-error" id="sm-booking-err-colony" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-street">Calle<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-street" name="street" type="text" maxlength="100" aria-required="true" aria-describedby="sm-booking-err-street" autocomplete="address-line1">
+              <p class="sm-booking-error" id="sm-booking-err-street" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field">
+              <label class="sm-booking-label" for="sm-booking-ext">Número exterior<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-ext" name="exterior_number" type="text" maxlength="10" aria-required="true" aria-describedby="sm-booking-err-ext">
+              <p class="sm-booking-error" id="sm-booking-err-ext" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field">
+              <label class="sm-booking-label" for="sm-booking-int">Número interior <span class="sm-booking-optional">(opcional)</span></label>
+              <input class="sm-booking-input" id="sm-booking-int" name="interior_number" type="text" maxlength="10" aria-describedby="sm-booking-err-int">
+              <p class="sm-booking-error" id="sm-booking-err-int" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-ref">Referencias <span class="sm-booking-optional">(opcional)</span></label>
+              <input class="sm-booking-input" id="sm-booking-ref" name="references" type="text" maxlength="120" aria-describedby="sm-booking-err-ref">
+              <p class="sm-booking-error" id="sm-booking-err-ref" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm-booking-step" data-sm-booking-step="3" hidden>
+          <h3 class="sm-booking-step__title">¿Qué equipo es?</h3>
+          <p class="sm-booking-step__help">Elige la marca.<span class="sm-booking-required" aria-hidden="true"> *</span></p>
+          <div class="sm-booking-brands" role="group" aria-label="Marca">
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="LG" aria-pressed="false">LG</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Samsung" aria-pressed="false">Samsung</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Daewoo" aria-pressed="false">Daewoo</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Whirlpool" aria-pressed="false">Whirlpool</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Maytag" aria-pressed="false">Maytag</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Mabe" aria-pressed="false">Mabe</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Acros" aria-pressed="false">Acros</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Easy" aria-pressed="false">Easy</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Hisense" aria-pressed="false">Hisense</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Midea" aria-pressed="false">Midea</button>
+            <button type="button" class="sm-booking-brand" data-sm-booking-brand="Otra" aria-pressed="false">Otra (especificar)</button>
+          </div>
+          <p class="sm-booking-error" id="sm-booking-err-brand" aria-live="polite"></p>
+          <div class="sm-booking-field sm-booking-field--brand-other" data-sm-booking-brand-other hidden>
+            <label class="sm-booking-label" for="sm-booking-brand-other">¿Cuál marca?<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+            <input class="sm-booking-input" id="sm-booking-brand-other" name="brand_other" type="text" maxlength="40" aria-required="true" aria-describedby="sm-booking-err-brand-other">
+            <p class="sm-booking-error" id="sm-booking-err-brand-other" aria-live="polite"></p>
+          </div>
+          <div class="sm-booking-field">
+            <label class="sm-booking-label" for="sm-booking-issue">¿Qué falla presenta? <span class="sm-booking-optional">(opcional)</span></label>
+            <textarea class="sm-booking-textarea" id="sm-booking-issue" name="issue" maxlength="1000" aria-describedby="sm-booking-err-issue"></textarea>
+            <p class="sm-booking-error" id="sm-booking-err-issue" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="sm-booking-step" data-sm-booking-step="4" hidden>
+          <h3 class="sm-booking-step__title">¿Cómo te contactamos?</h3>
+          <p class="sm-booking-step__help">Te enviamos el resumen de tu solicitud por correo.</p>
+          <div class="sm-booking-grid">
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-name">Nombre y apellido<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-name" name="name" type="text" maxlength="80" aria-required="true" aria-describedby="sm-booking-err-name" autocomplete="name">
+              <p class="sm-booking-error" id="sm-booking-err-name" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-phone">Teléfono o WhatsApp<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <div class="sm-booking-phone">
+                <div class="sm-booking-phone__country" data-sm-booking-country>
+                  <span class="sm-booking-phone__display" aria-hidden="true">
+                    <span data-sm-booking-country-label>🇲🇽 +52</span>
+                    <span class="sm-booking-phone__caret" aria-hidden="true">▾</span>
+                  </span>
+                  <select class="sm-booking-phone__select" aria-label="País y código de marcación" data-sm-booking-country-select>
+                    <optgroup label="América"></optgroup>
+                    <optgroup label="Europa"></optgroup>
+                  </select>
+                </div>
+                <input class="sm-booking-input sm-booking-phone__input" id="sm-booking-phone" name="phone_national_digits" type="tel" inputmode="numeric" placeholder="55 1234 5678" aria-required="true" aria-describedby="sm-booking-err-phone" autocomplete="tel-national">
+              </div>
+              <p class="sm-booking-error" id="sm-booking-err-phone" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-email">Correo electrónico<span class="sm-booking-required" aria-hidden="true"> *</span></label>
+              <input class="sm-booking-input" id="sm-booking-email" name="email" type="email" maxlength="120" aria-required="true" aria-describedby="sm-booking-err-email" autocomplete="email">
+              <p class="sm-booking-error" id="sm-booking-err-email" aria-live="polite"></p>
+            </div>
+            <div class="sm-booking-field sm-booking-field--full">
+              <label class="sm-booking-label" for="sm-booking-schedule">Horario preferido <span class="sm-booking-optional">(opcional)</span></label>
+              <select class="sm-booking-input sm-booking-select" id="sm-booking-schedule" name="preferred_time">
+                <option value="none" selected>Sin preferencia</option>
+                <option value="morning">Mañana (9:00 – 13:00)</option>
+                <option value="afternoon">Tarde (13:00 – 18:00)</option>
+              </select>
+            </div>
+          </div>
+          <div class="sm-booking-consent">
+            <label class="sm-booking-consent__label" for="sm-booking-privacy">
+              <input class="sm-booking-consent__checkbox" type="checkbox" id="sm-booking-privacy" name="privacy_accepted" aria-required="true" aria-describedby="sm-booking-err-privacy">
+              <span class="sm-booking-consent__text">He leído el <a href="#aviso">aviso de privacidad</a> y acepto el uso de mis datos para atender esta solicitud.<span class="sm-booking-required" aria-hidden="true"> *</span></span>
+            </label>
+            <p class="sm-booking-error" id="sm-booking-err-privacy" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="sm-booking-confirmation" data-sm-booking-confirmation hidden>
+          <p class="sm-booking-confirmation__eyebrow">Solicitud recibida</p>
+          <h3 class="sm-booking-confirmation__title" data-sm-booking-confirmation-title></h3>
+          <p class="sm-booking-confirmation__text" data-sm-booking-confirmation-text></p>
+          <div class="sm-booking-confirmation__actions">
+            <a class="sm-booking-confirmation__link sm-booking-confirmation__link--primary" data-sm-booking-whatsapp href="https://wa.me/525515908025?text=Hola%2C%20quiero%20solicitar%20un%20servicio%20de%20diagn%C3%B3stico%20para%20mi%20lavadora%20o%20refrigerador.">Escribir por WhatsApp</a>
+            <a class="sm-booking-confirmation__link sm-booking-confirmation__link--outline" data-sm-booking-call href="tel:+525515908025">Llamar</a>
+          </div>
+        </div>
+
+        <div class="sm-booking-footer" data-sm-booking-footer>
+          <p class="sm-booking-footer__error" aria-live="polite" data-sm-booking-summary-error></p>
+          <div class="sm-booking-footer__actions">
+            <button type="button" class="sm-booking-btn sm-booking-btn--outline" data-sm-booking-back>Atrás</button>
+            <button type="button" class="sm-booking-btn sm-booking-btn--primary" data-sm-booking-next>Continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sm-booking-summary" data-sm-booking-summary>
+        <h3 class="sm-booking-summary__title">Tu solicitud</h3>
+        <dl class="sm-booking-summary__list">
+          <div class="sm-booking-summary__row">
+            <dt>Servicio</dt>
+            <dd data-sm-booking-value="service">Por indicar</dd>
+          </div>
+          <div class="sm-booking-summary__row">
+            <dt>Ubicación</dt>
+            <dd data-sm-booking-value="location">Por indicar</dd>
+          </div>
+          <div class="sm-booking-summary__row">
+            <dt>Equipo</dt>
+            <dd data-sm-booking-value="equipment">Por indicar</dd>
+          </div>
+          <div class="sm-booking-summary__row">
+            <dt>Horario preferido</dt>
+            <dd data-sm-booking-value="preferred_time">Por indicar</dd>
+          </div>
+          <div class="sm-booking-summary__row">
+            <dt>Datos de contacto</dt>
+            <dd data-sm-booking-value="contact">Por indicar</dd>
+          </div>
+        </dl>
+        <p class="sm-booking-summary__schedule"><strong>Horario de atención</strong><br>Lunes a domingo · 9:00 – 18:00<br>También puedes contactarnos por WhatsApp o llamar.</p>
+      </aside>
+    </div>
+
+    <div class="sm-booking-honeypot" aria-hidden="true">
+      <input type="text" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+  </div>
+
+  <button type="button" class="sm-booking-notch" data-sm-booking-notch aria-expanded="false" aria-label="Ver tu solicitud">
+    <span class="sm-booking-notch__handle" aria-hidden="true"></span>
+    <span class="sm-booking-notch__row">
+      <span class="sm-booking-notch__label">Tu solicitud</span>
+      <span class="sm-booking-notch__step" data-sm-booking-notch-step>1/4</span>
+    </span>
+  </button>
+
+  <div class="sm-booking-sheet" data-sm-booking-sheet>
+    <button type="button" class="sm-booking-sheet__backdrop" data-sm-booking-sheet-close aria-label="Cerrar resumen de tu solicitud"></button>
+    <div class="sm-booking-sheet__dialog" role="dialog" aria-label="Tu solicitud">
+      <button type="button" class="sm-booking-sheet__replegar" data-sm-booking-sheet-close aria-label="Replegar">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+      <h3 class="sm-booking-sheet__title">Tu solicitud</h3>
+      <div class="sm-booking-sheet__summary" data-sm-booking-sheet-summary></div>
+      <p class="sm-booking-sheet__schedule"><strong>Horario de atención</strong><br>Lunes a domingo · 9:00 – 18:00</p>
+    </div>
+  </div>
+</section>
