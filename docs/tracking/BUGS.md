@@ -212,6 +212,100 @@ Test record, ACC-05.
 Closed Date:
 UNDEFINED
 
+### BUG-004
+
+ID:
+BUG-004
+
+Status:
+OPEN
+
+Severity:
+LOW (reason: visual alignment defect in the Mobile header; the Menu trigger keeps working)
+
+Phase:
+05 — Found during Phase 05 review
+
+Milestone:
+UNDEFINED
+
+Summary:
+On Mobile the Menu icon is not vertically centered with the logo in the header.
+
+Expected Behavior:
+The Menu icon and the logo share the same vertical center in the Mobile header.
+
+Actual Behavior:
+The Menu icon sits off the logo's vertical center. The offset was observed visually; it was not measured, and the viewport widths at which it appears were not recorded.
+
+Evidence:
+Product Manager report (Phase 05 review). Not reproduced or measured by the reviewer. No measurements are recorded.
+
+Related Test IDs:
+NONE
+
+Required Action:
+Measure the offset (logo and trigger bounding boxes at 390 x 844 and at the other Mobile widths) and fix under a separate authorized task. Product Manager to set priority. Whether the Phase 04 baseline showed the same was not tested.
+
+Resolution:
+UNDEFINED
+
+Verified By:
+UNDEFINED
+
+Verification Evidence:
+UNDEFINED
+
+Closed Date:
+UNDEFINED
+
+### BUG-005
+
+ID:
+BUG-005
+
+Status:
+OPEN
+
+Severity:
+LOW (reason: the Desktop menu overlay stays usable by scrolling; only short viewports are affected)
+
+Phase:
+05 — Found during Phase 05 review
+
+Milestone:
+UNDEFINED
+
+Summary:
+On Desktop the open menu overlay needs scrolling when the viewport height is below about 1000 px.
+
+Expected Behavior:
+The Desktop menu overlay shows all its items without scrolling at common Desktop heights (for example 1440 x 900 and 1366 x 768).
+
+Actual Behavior:
+With the viewport height under about 1000 px the open overlay does not fit and the person has to scroll to reach all items. The 1000 px threshold is approximate; it was not measured, and the content height of the overlay was not recorded.
+
+Evidence:
+Product Manager report (Phase 05 review). Not reproduced or measured by the reviewer. No measurements are recorded.
+
+Related Test IDs:
+NONE
+
+Required Action:
+Measure the overlay content height against viewport heights (900, 768, 720 px) and fix under a separate authorized task. Product Manager to set priority. Whether the Phase 04 baseline showed the same was not tested.
+
+Resolution:
+UNDEFINED
+
+Verified By:
+UNDEFINED
+
+Verification Evidence:
+UNDEFINED
+
+Closed Date:
+UNDEFINED
+
 ID:
 BUG-006
 
