@@ -5418,3 +5418,51 @@ body.sm-menu-open .sm-menu-trigger-layer::before {
   display: none !important;
 }
 
+/* Agendar diagnóstico — cobertura (M05-10-AG-02, PD-79) */
+.sm-booking-coverage-confirmed {
+  margin: 0 0 18px;
+  color: #111a38;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.sm-booking-coverage {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #f3f4fd;
+}
+
+.sm-booking-coverage__title,
+.sm-booking-coverage__text,
+.sm-booking-coverage__note {
+  margin: 0 0 6px;
+  color: #111a38;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.sm-booking-coverage__title {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.sm-booking-coverage__text:last-child,
+.sm-booking-coverage__note:last-child {
+  margin-bottom: 0;
+}
+
+.sm-booking-coverage__title:empty,
+.sm-booking-coverage__text:empty,
+.sm-booking-coverage__note:empty {
+  display: none;
+}
+
+.sm-booking-helper {
+  margin: 6px 0 0;
+  color: var(--sm-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+

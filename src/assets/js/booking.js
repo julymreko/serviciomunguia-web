@@ -14,6 +14,12 @@ import {
   toE164,
   validateField,
 } from "./booking-validation.js";
+import {
+  colonyOptions,
+  coverageLine,
+  municipalityText,
+  zoneSummary,
+} from "./booking-coverage.js";
 
 const STEP_NAMES = ["Tipo de servicio", "Ubicación", "Equipo", "Tus datos"];
 const STEP_FIELDS = {
@@ -50,6 +56,20 @@ const FIELD_ERROR = {
   privacy_accepted: "sm-booking-err-privacy",
 };
 
+const COVERAGE_STRINGS = {
+  municipalityIdlePlaceholder: "Se completa con el código postal",
+  colonyPlaceholder: "Selecciona tu colonia",
+  loading: "Consultando cobertura…",
+  customTitle: "Revisaremos personalmente tu ubicación",
+  customText:
+    "Tu código postal requiere validación y cotización personalizada. Continúa con la solicitud y confirmamos disponibilidad, tiempo y tarifa.",
+  customNote:
+    "Revisa que tu código postal sea correcto. Si lo es, escribe tu estado y municipio o alcaldía y tu colonia para continuar.",
+  unavailableTitle: "No fue posible consultar la cobertura.",
+  unavailableNote:
+    "Puedes continuar: escribe tu estado y municipio o alcaldía y tu colonia. Confirmaremos la cobertura antes de agendar.",
+};
+
 function initializeBooking() {
   const section = document.querySelector("[data-sm-booking]");
   if (!section) return;
@@ -79,6 +99,18 @@ function initializeBooking() {
   const honeypot = section.querySelector('[name="website"]');
   const brandOtherWrap = section.querySelector("[data-sm-booking-brand-other]");
   const brandOtherInput = section.querySelector("#sm-booking-brand-other");
+  const cpInput = section.querySelector("#sm-booking-cp");
+  const municipalityInput = section.querySelector("#sm-booking-municipality");
+  const municipalityHelper = section.querySelector("#sm-booking-helper-municipality");
+  const colonyLabel = section.querySelector('label[for="sm-booking-colony"]');
+  const colonyInput = section.querySelector("#sm-booking-colony");
+  const colonySelect = section.querySelector("#sm-booking-colony-select");
+  const coverageNotice = section.querySelector("[data-sm-booking-coverage]");
+  const coverageNoticeTitle = section.querySelector("[data-sm-booking-coverage-title]");
+  const coverageNoticeText = section.querySelector("[data-sm-booking-coverage-text]");
+  const coverageNoticeNote = section.querySelector("[data-sm-booking-coverage-note]");
+  const coverageConfirmed = section.querySelector("[data-sm-booking-coverage-confirmed]");
+  const coverageLineEl = section.querySelector("[data-sm-booking-coverage-line]");
 
   const state = {
     step: 1,
@@ -91,12 +123,25 @@ function initializeBooking() {
     sheetOpen: false,
     errors: {},
     tried: false,
+    coverage: null,
+    coverageStatus: "idle",
+    zone: null,
+    settlementTypeCode: "",
+    settlementTypeName: "",
+    settlementSlug: "",
+    fromCobertura: false,
+    lastCp: "",
+    requestController: null,
+    requestSeq: 0,
+    pendingCobertura: null,
   };
 
   const reduceMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const inputFor = (field) => section.querySelector(`[name="${field}"]`);
+
+  const colonyControl = () => (colonySelect.hidden ? colonyInput : colonySelect);
 
   function getFieldValue(field) {
     switch (field) {
@@ -123,7 +168,8 @@ function initializeBooking() {
     if (errorEl) {
       errorEl.textContent = message || "";
     }
-    const input = field === "phone" ? phoneInput : inputFor(field);
+    const input =
+      field === "phone" ? phoneInput : field === "colony" ? colonyControl() : inputFor(field);
     if (input) {
       if (message) {
         input.setAttribute("aria-invalid", "true");
@@ -179,6 +225,8 @@ function initializeBooking() {
         focusElement(section.querySelector("[data-sm-booking-brand]"));
       } else if (field === "phone") {
         focusElement(phoneInput);
+      } else if (field === "colony") {
+        focusElement(colonyControl());
       } else if (field === "privacy_accepted") {
         focusElement(privacyInput);
       } else {
@@ -261,6 +309,15 @@ function initializeBooking() {
         : "Por indicar"
     );
     setSummaryValue("contact", buildContact());
+
+    const showZone = zoneRowVisible();
+    section.querySelectorAll("[data-sm-booking-zone-row]").forEach((el) => {
+      el.hidden = !showZone;
+    });
+    setSummaryValue(
+      "zone",
+      showZone && state.zone ? zoneSummary(state.zone) : "Por indicar"
+    );
   }
 
   function syncServiceButtons() {
@@ -302,6 +359,267 @@ function initializeBooking() {
     }
   }
 
+  function setColonyMode(mode) {
+    const useSelect = mode === "select";
+    colonyInput.hidden = useSelect;
+    colonySelect.hidden = !useSelect;
+    colonyLabel.htmlFor = useSelect ? colonySelect.id : colonyInput.id;
+  }
+
+  function flatColonyOptions() {
+    return colonyOptions(state.coverage).flatMap((group) => group.options);
+  }
+
+  function populateColonySelect() {
+    const groups = colonyOptions(state.coverage);
+    colonySelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = COVERAGE_STRINGS.colonyPlaceholder;
+    colonySelect.appendChild(placeholder);
+    groups.forEach((group) => {
+      if (groups.length > 1) {
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = group.type;
+        group.options.forEach((option) => {
+          const el = document.createElement("option");
+          el.value = option.value;
+          el.textContent = option.label;
+          optgroup.appendChild(el);
+        });
+        colonySelect.appendChild(optgroup);
+      } else {
+        group.options.forEach((option) => {
+          const el = document.createElement("option");
+          el.value = option.value;
+          el.textContent = option.label;
+          colonySelect.appendChild(el);
+        });
+      }
+    });
+    colonySelect.disabled = false;
+  }
+
+  function resetColonySelect() {
+    colonySelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = COVERAGE_STRINGS.colonyPlaceholder;
+    colonySelect.appendChild(placeholder);
+    colonySelect.disabled = true;
+    colonySelect.value = "";
+  }
+
+  function applyColonyOption(option) {
+    colonyInput.value = option ? option.settlement : "";
+    state.settlementTypeCode = option ? option.typeCode : "";
+    state.settlementTypeName = option ? option.typeName : "";
+    state.settlementSlug = option ? option.slug : "";
+  }
+
+  function selectColonyByRef(typeCode, slug) {
+    const option = flatColonyOptions().find(
+      (o) => o.typeCode === typeCode && o.slug === slug
+    );
+    if (option) {
+      colonySelect.value = option.value;
+      applyColonyOption(option);
+    }
+  }
+
+  function preselectSingleColony() {
+    const flat = flatColonyOptions();
+    if (flat.length === 1) {
+      colonySelect.value = flat[0].value;
+      applyColonyOption(flat[0]);
+    }
+  }
+
+  function renderNotice() {
+    const status = state.coverageStatus;
+    if (status === "loading") {
+      coverageNotice.hidden = false;
+      coverageNoticeTitle.textContent = "";
+      coverageNoticeText.textContent = COVERAGE_STRINGS.loading;
+      coverageNoticeNote.textContent = "";
+    } else if (status === "custom_quote") {
+      coverageNotice.hidden = false;
+      coverageNoticeTitle.textContent = COVERAGE_STRINGS.customTitle;
+      coverageNoticeText.textContent = COVERAGE_STRINGS.customText;
+      coverageNoticeNote.textContent = COVERAGE_STRINGS.customNote;
+    } else if (status === "unavailable") {
+      coverageNotice.hidden = false;
+      coverageNoticeTitle.textContent = COVERAGE_STRINGS.unavailableTitle;
+      coverageNoticeText.textContent = "";
+      coverageNoticeNote.textContent = COVERAGE_STRINGS.unavailableNote;
+    } else {
+      coverageNotice.hidden = true;
+      coverageNoticeTitle.textContent = "";
+      coverageNoticeText.textContent = "";
+      coverageNoticeNote.textContent = "";
+    }
+  }
+
+  function renderCoverage() {
+    const status = state.coverageStatus;
+    if (status === "standard_coverage") {
+      municipalityInput.readOnly = true;
+      municipalityInput.placeholder = "";
+      municipalityInput.value = municipalityText(state.coverage);
+    } else if (status === "idle" || status === "loading") {
+      municipalityInput.readOnly = true;
+      municipalityInput.placeholder = COVERAGE_STRINGS.municipalityIdlePlaceholder;
+      municipalityInput.value = "";
+    } else {
+      municipalityInput.readOnly = false;
+      municipalityInput.placeholder = "";
+      municipalityInput.value = "";
+    }
+
+    const listMode =
+      status === "standard_coverage" ||
+      status === "idle" ||
+      status === "loading";
+    setColonyMode(listMode ? "select" : "input");
+
+    if (status === "standard_coverage") {
+      populateColonySelect();
+      preselectSingleColony();
+    } else if (status === "idle" || status === "loading") {
+      resetColonySelect();
+    }
+
+    municipalityHelper.hidden = status !== "standard_coverage";
+
+    const showConfirmed = status === "standard_coverage" && state.fromCobertura;
+    coverageConfirmed.hidden = !showConfirmed;
+    coverageLineEl.textContent = showConfirmed ? coverageLine(state.zone) : "";
+
+    renderNotice();
+  }
+
+  function resetCoverageState() {
+    state.coverage = null;
+    state.coverageStatus = "idle";
+    state.zone = null;
+    state.settlementTypeCode = "";
+    state.settlementTypeName = "";
+    state.settlementSlug = "";
+    state.fromCobertura = false;
+    municipalityInput.value = "";
+    colonyInput.value = "";
+    colonySelect.value = "";
+    setFieldError("state_municipality", "");
+    setFieldError("colony", "");
+  }
+
+  function applyStandardCoverage(data) {
+    state.coverage = data;
+    state.coverageStatus = "standard_coverage";
+    state.zone = data.zone;
+    state.settlementTypeCode = "";
+    state.settlementTypeName = "";
+    state.settlementSlug = "";
+    setFieldError("state_municipality", "");
+    setFieldError("colony", "");
+    renderCoverage();
+    updateSummary();
+  }
+
+  function applyCustomQuote(data) {
+    state.coverage = data;
+    state.coverageStatus = "custom_quote";
+    state.zone = null;
+    state.settlementTypeCode = "";
+    state.settlementTypeName = "";
+    state.settlementSlug = "";
+    setFieldError("state_municipality", "");
+    setFieldError("colony", "");
+    renderCoverage();
+    updateSummary();
+  }
+
+  function applyUnavailable() {
+    state.coverage = null;
+    state.coverageStatus = "unavailable";
+    state.zone = null;
+    state.settlementTypeCode = "";
+    state.settlementTypeName = "";
+    state.settlementSlug = "";
+    renderCoverage();
+    updateSummary();
+  }
+
+  async function lookupCoverage(postalCode) {
+    const seq = ++state.requestSeq;
+    if (state.requestController) state.requestController.abort();
+    const controller = new AbortController();
+    state.requestController = controller;
+    state.coverageStatus = "loading";
+    renderCoverage();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(`/api/coverage/${postalCode}`, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error("coverage-error");
+      }
+      clearTimeout(timeout);
+      if (seq !== state.requestSeq) return;
+      if (data.status === "standard_coverage") {
+        applyStandardCoverage(data);
+      } else if (data.status === "custom_quote") {
+        applyCustomQuote(data);
+      } else {
+        applyUnavailable();
+      }
+    } catch (error) {
+      clearTimeout(timeout);
+      if (seq !== state.requestSeq) return;
+      applyUnavailable();
+    }
+  }
+
+  function zoneRowVisible() {
+    if (state.coverageStatus !== "standard_coverage" || !state.zone) return false;
+    if (state.fromCobertura) return true;
+    return getFieldValue("colony").trim() !== "" && state.step > 2;
+  }
+
+  function applyCoberturaPrefill({ postalCode, coverage, settlementTypeCode, settlementSlug }) {
+    state.fromCobertura = true;
+    if (coverage && coverage.status === "standard_coverage") {
+      cpInput.value = coverage.postal_code || postalCode || "";
+      state.lastCp = cpInput.value.replace(/\D/g, "");
+      state.coverage = coverage;
+      state.coverageStatus = "standard_coverage";
+      state.zone = coverage.zone;
+      state.settlementTypeCode = "";
+      state.settlementTypeName = "";
+      state.settlementSlug = "";
+      renderCoverage();
+      if (settlementTypeCode && settlementSlug) {
+        selectColonyByRef(settlementTypeCode, settlementSlug);
+      }
+    } else {
+      cpInput.value = postalCode || "";
+      state.lastCp = cpInput.value.replace(/\D/g, "");
+      state.coverage = coverage || null;
+      state.coverageStatus = "custom_quote";
+      state.zone = null;
+      state.settlementTypeCode = "";
+      state.settlementTypeName = "";
+      state.settlementSlug = "";
+      renderCoverage();
+    }
+    updateSummary();
+  }
+
   function render() {
     kicker.textContent = `${state.step}/4 · ${STEP_NAMES[state.step - 1]}`;
     progress.setAttribute("aria-valuenow", String(state.step));
@@ -331,7 +649,7 @@ function initializeBooking() {
     });
   }
 
-  function open({ service } = {}) {
+  function open({ service, postalCode, coverage, settlementTypeCode, settlementSlug } = {}) {
     state.started = true;
     state.done = false;
     state.errors = {};
@@ -345,6 +663,16 @@ function initializeBooking() {
       state.firstStep = 1;
       state.step = 1;
     }
+
+    if (coverage || postalCode) {
+      resetCoverageState();
+      applyCoberturaPrefill({ postalCode, coverage, settlementTypeCode, settlementSlug });
+      if (!service && state.service) {
+        state.step = 2;
+        state.firstStep = 1;
+      }
+    }
+
     startBlock.hidden = true;
     assistant.hidden = false;
     document.documentElement.classList.add("sm-booking-flow");
@@ -376,6 +704,18 @@ function initializeBooking() {
       email: getFieldValue("email").trim(),
       privacy_accepted: privacyInput.checked,
       website: honeypot ? honeypot.value : "",
+      coverage_status:
+        state.coverageStatus === "standard_coverage" ||
+        state.coverageStatus === "custom_quote" ||
+        state.coverageStatus === "unavailable"
+          ? state.coverageStatus
+          : "",
+      settlement_type: state.settlementTypeName,
+      zone_key: state.zone ? String(state.zone.key) : "",
+      visit_fee: state.zone ? String(state.zone.visit_fee) : "",
+      travel_time_minutes: state.zone
+        ? String(state.zone.travel_time_approx_minutes)
+        : "",
     };
     section.dispatchEvent(
       new CustomEvent("sm:booking-submit", {
@@ -502,6 +842,41 @@ function initializeBooking() {
       });
     });
 
+    // CP: look up coverage when the field reaches 5 digits (AG-02).
+    cpInput.addEventListener("input", () => {
+      const digits = cpInput.value.replace(/\D/g, "").slice(0, 5);
+      if (cpInput.value !== digits) cpInput.value = digits;
+      if (digits === state.lastCp) {
+        updateSummary();
+        return;
+      }
+      state.lastCp = digits;
+      ++state.requestSeq;
+      if (state.requestController) state.requestController.abort();
+      state.requestController = null;
+      resetCoverageState();
+      if (digits.length === 5) {
+        lookupCoverage(digits);
+      } else {
+        renderCoverage();
+        updateSummary();
+      }
+    });
+
+    // Colony select (list mode) writes the settlement name into the colony input.
+    colonySelect.addEventListener("change", () => {
+      const value = colonySelect.value;
+      const option = value ? flatColonyOptions().find((o) => o.value === value) : null;
+      applyColonyOption(option || null);
+      setFieldError("colony", "");
+      updateSummary();
+    });
+
+    colonySelect.addEventListener("blur", () => {
+      setFieldError("colony", validateField("colony", getFieldValue("colony")));
+      renderSummaryError();
+    });
+
     // Phone: format while typing, validate on blur.
     phoneInput.addEventListener("input", () => {
       phoneInput.value = formatPhone(
@@ -602,6 +977,52 @@ function initializeBooking() {
       render();
     });
 
+    // Cobertura (AG-02): remember the last result and open from its CTA.
+    document.addEventListener("sm:coverage-found", (event) => {
+      const coverage = event.detail && event.detail.coverage;
+      if (!coverage || coverage.status !== "standard_coverage") return;
+      state.pendingCobertura = {
+        postalCode: coverage.postal_code,
+        coverage,
+        settlementTypeCode: "",
+        settlementSlug: "",
+      };
+    });
+
+    document.addEventListener("sm:coverage-selected", (event) => {
+      const detail = event.detail || {};
+      if (!detail.coverage) return;
+      state.pendingCobertura = {
+        postalCode: detail.postal_code,
+        coverage: detail.coverage,
+        settlementTypeCode: detail.settlement_type
+          ? detail.settlement_type.code
+          : "",
+        settlementSlug: detail.settlement ? detail.settlement.slug : "",
+      };
+    });
+
+    document.addEventListener("sm:coverage-custom-quote", (event) => {
+      const detail = event.detail || {};
+      state.pendingCobertura = {
+        postalCode: detail.postal_code || "",
+        coverage: detail.response || null,
+        settlementTypeCode: "",
+        settlementSlug: "",
+      };
+    });
+
+    document.addEventListener("click", (event) => {
+      const link =
+        event.target && event.target.closest
+          ? event.target.closest('.sm-zone-result a[href="#agendar-diagnostico"]')
+          : null;
+      if (!link) return;
+      event.preventDefault();
+      if (state.pendingCobertura) open(state.pendingCobertura);
+    });
+
+    renderCoverage();
     render();
   }
 

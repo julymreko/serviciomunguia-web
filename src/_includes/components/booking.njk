@@ -61,20 +61,32 @@
         <div class="sm-booking-step" data-sm-booking-step="2" hidden>
           <h3 class="sm-booking-step__title">¿Dónde te visitamos?</h3>
           <p class="sm-booking-step__help">Partimos de tu código postal.</p>
+          <p class="sm-booking-coverage-confirmed" data-sm-booking-coverage-confirmed hidden>
+            <strong>Cobertura confirmada:</strong> <span data-sm-booking-coverage-line></span>
+          </p>
+          <div class="sm-booking-coverage" data-sm-booking-coverage role="status" hidden>
+            <p class="sm-booking-coverage__title" data-sm-booking-coverage-title></p>
+            <p class="sm-booking-coverage__text" data-sm-booking-coverage-text></p>
+            <p class="sm-booking-coverage__note" data-sm-booking-coverage-note></p>
+          </div>
           <div class="sm-booking-grid">
             <div class="sm-booking-field">
               <label class="sm-booking-label" for="sm-booking-cp">Código postal<span class="sm-booking-required" aria-hidden="true"> *</span></label>
               <input class="sm-booking-input" id="sm-booking-cp" name="postal_code" type="text" inputmode="numeric" maxlength="5" aria-required="true" aria-describedby="sm-booking-err-cp" autocomplete="postal-code">
               <p class="sm-booking-error" id="sm-booking-err-cp" aria-live="polite"></p>
             </div>
-            <div class="sm-booking-field">
+            <div class="sm-booking-field sm-booking-field--full">
               <label class="sm-booking-label" for="sm-booking-municipality">Estado y municipio o alcaldía<span class="sm-booking-required" aria-hidden="true"> *</span></label>
               <input class="sm-booking-input" id="sm-booking-municipality" name="state_municipality" type="text" maxlength="100" aria-required="true" aria-describedby="sm-booking-err-municipality">
+              <p class="sm-booking-helper" id="sm-booking-helper-municipality" role="status" hidden>¿No es tu zona? Revisa el código postal.</p>
               <p class="sm-booking-error" id="sm-booking-err-municipality" aria-live="polite"></p>
             </div>
             <div class="sm-booking-field sm-booking-field--full">
               <label class="sm-booking-label" for="sm-booking-colony">Colonia<span class="sm-booking-required" aria-hidden="true"> *</span></label>
-              <input class="sm-booking-input" id="sm-booking-colony" name="colony" type="text" maxlength="100" aria-required="true" aria-describedby="sm-booking-err-colony">
+              <input class="sm-booking-input" id="sm-booking-colony" name="colony" type="text" maxlength="100" aria-required="true" aria-describedby="sm-booking-err-colony" hidden>
+              <select class="sm-booking-input sm-booking-select" id="sm-booking-colony-select" name="colony_select" aria-required="true" aria-describedby="sm-booking-err-colony" hidden>
+                <option value="">Selecciona tu colonia</option>
+              </select>
               <p class="sm-booking-error" id="sm-booking-err-colony" aria-live="polite"></p>
             </div>
             <div class="sm-booking-field sm-booking-field--full">
@@ -207,6 +219,10 @@
           <div class="sm-booking-summary__row">
             <dt>Ubicación</dt>
             <dd data-sm-booking-value="location">Por indicar</dd>
+          </div>
+          <div class="sm-booking-summary__row" data-sm-booking-zone-row hidden>
+            <dt>Zona, tarifa y tiempo</dt>
+            <dd data-sm-booking-value="zone">Por indicar</dd>
           </div>
           <div class="sm-booking-summary__row">
             <dt>Equipo</dt>
