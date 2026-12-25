@@ -5466,3 +5466,39 @@ body.sm-menu-open .sm-menu-trigger-layer::before {
   line-height: 1.45;
 }
 
+/* Agendar diagnóstico — envío y Turnstile (M05-11-CT-01, PD-80) */
+.sm-booking-turnstile {
+  margin-top: 18px;
+  min-height: 66px;
+}
+
+.sm-booking-send-error {
+  flex-basis: 100%;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(179, 38, 30, 0.28);
+  border-radius: 10px;
+  background: #fdf0ef;
+  color: #b3261e;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.sm-booking-send-error__text {
+  margin: 0 0 12px;
+}
+
+.sm-booking-send-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sm-booking-send-error__actions .sm-booking-confirmation__link {
+  height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+

@@ -5,9 +5,11 @@ import {
   getCoverageByPostalCode,
   InvalidPostalCodeError,
 } from './coverage.mjs';
+import { handleContact } from './contact.mjs';
 
 const LOG_PREFIX = '[Servicio Munguía Cobertura]';
 const COVERAGE_PREFIX = '/api/coverage/';
+const CONTACT_PATH = '/api/contact';
 
 function json(body, status, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -64,6 +66,10 @@ export default {
 
     if (!pathname.startsWith('/api/')) {
       return notFound();
+    }
+
+    if (pathname === CONTACT_PATH) {
+      return handleContact(request, env);
     }
 
     const isCoverage =

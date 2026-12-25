@@ -70,6 +70,21 @@ const COVERAGE_STRINGS = {
     "Puedes continuar: escribe tu estado y municipio o alcaldía y tu colonia. Confirmaremos la cobertura antes de agendar.",
 };
 
+// Approved send strings (PD-80 Decision 3).
+const SEND_MESSAGES = {
+  sending: "Enviando…",
+  rateLimited:
+    "Ya recibimos varias solicitudes tuyas. Para continuar, escríbenos por WhatsApp o llámanos.",
+  failed:
+    "No pudimos enviar tu solicitud. Intenta de nuevo o contáctanos por WhatsApp o teléfono.",
+};
+
+const TURNSTILE_API_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__smBookingTurnstileReady";
+const TURNSTILE_READY = "__smBookingTurnstileReady";
+const SEND_TIMEOUT_MS = 15000;
+const FOLIO_RE = /^SM-\d{4}-\d{6}$/;
+
 function initializeBooking() {
   const section = document.querySelector("[data-sm-booking]");
   if (!section) return;
@@ -111,6 +126,9 @@ function initializeBooking() {
   const coverageNoticeNote = section.querySelector("[data-sm-booking-coverage-note]");
   const coverageConfirmed = section.querySelector("[data-sm-booking-coverage-confirmed]");
   const coverageLineEl = section.querySelector("[data-sm-booking-coverage-line]");
+  const turnstileContainer = section.querySelector("[data-sm-booking-turnstile]");
+  const sendError = section.querySelector("[data-sm-booking-send-error]");
+  const sendErrorText = section.querySelector("[data-sm-booking-send-error-text]");
 
   const state = {
     step: 1,
@@ -134,6 +152,14 @@ function initializeBooking() {
     requestController: null,
     requestSeq: 0,
     pendingCobertura: null,
+    sending: false,
+    turnstileToken: "",
+    turnstileWidgetId: null,
+    turnstileLoaded: false,
+    submissionId: "",
+    lastPayloadJson: "",
+    sendController: null,
+    sendSeq: 0,
   };
 
   const reduceMotion = () =>
@@ -636,7 +662,17 @@ function initializeBooking() {
     footer.hidden = state.done;
 
     backButton.hidden = state.step <= state.firstStep;
-    nextButton.textContent = state.step === 4 ? "Enviar solicitud" : "Continuar";
+    nextButton.textContent = state.sending
+      ? SEND_MESSAGES.sending
+      : state.step === 4
+        ? "Enviar solicitud"
+        : "Continuar";
+    nextButton.disabled = state.sending;
+    backButton.disabled = state.sending;
+
+    if (state.step === 4 && !state.done) {
+      ensureTurnstile();
+    }
 
     notchStep.textContent = `${state.step}/4`;
     updateSummary();
@@ -654,6 +690,12 @@ function initializeBooking() {
     state.done = false;
     state.errors = {};
     state.tried = false;
+    state.sending = false;
+    state.sendSeq += 1;
+    if (state.sendController) state.sendController.abort();
+    state.sendController = null;
+    resetTurnstile();
+    clearSendError();
     if (service && SERVICE_LABELS[service]) {
       state.service = service;
       state.firstStep = 2;
@@ -717,13 +759,157 @@ function initializeBooking() {
         ? String(state.zone.travel_time_approx_minutes)
         : "",
     };
-    section.dispatchEvent(
-      new CustomEvent("sm:booking-submit", {
-        bubbles: true,
-        cancelable: true,
-        detail: payload,
-      })
-    );
+    // Default action: unless a listener prevented the submit, POST the request.
+    const event = new CustomEvent("sm:booking-submit", {
+      bubbles: true,
+      cancelable: true,
+      detail: payload,
+    });
+    if (section.dispatchEvent(event)) {
+      sendBooking(payload);
+    }
+  }
+
+  function ensureTurnstile() {
+    if (state.turnstileLoaded) return;
+    state.turnstileLoaded = true;
+
+    window[TURNSTILE_READY] = () => {
+      if (!turnstileContainer || !window.turnstile) return;
+      state.turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+        sitekey: turnstileContainer.getAttribute("data-sitekey"),
+        language: "es",
+        callback: (token) => {
+          state.turnstileToken = token;
+        },
+        "expired-callback": () => {
+          state.turnstileToken = "";
+        },
+        "error-callback": () => {
+          state.turnstileToken = "";
+        },
+      });
+    };
+
+    if (document.querySelector("script[data-sm-turnstile]")) return;
+    const script = document.createElement("script");
+    script.src = TURNSTILE_API_URL;
+    script.async = true;
+    script.defer = true;
+    script.setAttribute("data-sm-turnstile", "");
+    script.addEventListener("error", () => {
+      script.remove();
+      state.turnstileLoaded = false;
+    });
+    document.head.appendChild(script);
+  }
+
+  function resetTurnstile() {
+    state.turnstileToken = "";
+    if (window.turnstile && state.turnstileWidgetId != null) {
+      try {
+        window.turnstile.reset(state.turnstileWidgetId);
+      } catch {
+        // ignore: the widget may not be rendered yet
+      }
+    }
+  }
+
+  function showSendError(message) {
+    if (!sendError || !sendErrorText) return;
+    sendErrorText.textContent = message;
+    sendError.hidden = false;
+  }
+
+  function clearSendError() {
+    if (!sendError) return;
+    sendError.hidden = true;
+    if (sendErrorText) sendErrorText.textContent = "";
+  }
+
+  async function sendBooking(payload) {
+    if (state.sending) return;
+
+    ensureTurnstile();
+
+    const token = state.turnstileToken;
+    if (!token || !window.turnstile) {
+      showSendError(SEND_MESSAGES.failed);
+      resetTurnstile();
+      return;
+    }
+
+    const payloadJson = JSON.stringify(payload);
+    if (state.lastPayloadJson !== payloadJson) {
+      state.submissionId = crypto.randomUUID();
+      state.lastPayloadJson = payloadJson;
+    }
+
+    const body = {
+      ...payload,
+      turnstile_token: token,
+      submission_id: state.submissionId,
+    };
+
+    state.sending = true;
+    clearSendError();
+    render();
+
+    const controller = new AbortController();
+    state.sendController = controller;
+    const seq = ++state.sendSeq;
+    const timeout = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeout);
+      if (seq !== state.sendSeq) return; // reopened while in flight
+
+      if (response.status === 201) {
+        let data = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+        const folio = data && typeof data.folio === "string" ? data.folio : "";
+        if (data && data.status === "received" && FOLIO_RE.test(folio)) {
+          state.sending = false;
+          state.turnstileToken = "";
+          state.submissionId = "";
+          state.lastPayloadJson = "";
+          section.dispatchEvent(
+            new CustomEvent("sm:booking-confirmed", {
+              bubbles: true,
+              detail: { folio, name: payload.name, email: payload.email },
+            })
+          );
+          return;
+        }
+        // Invalid 201 body: fall through to the failed message.
+      }
+
+      state.sending = false;
+      showSendError(
+        response.status === 429 ? SEND_MESSAGES.rateLimited : SEND_MESSAGES.failed
+      );
+      resetTurnstile();
+      render();
+    } catch {
+      clearTimeout(timeout);
+      if (seq !== state.sendSeq) return;
+      state.sending = false;
+      showSendError(SEND_MESSAGES.failed);
+      resetTurnstile();
+      render();
+    }
   }
 
   function openSheet() {
@@ -932,6 +1118,7 @@ function initializeBooking() {
       if (state.step <= state.firstStep) return;
       state.step -= 1;
       clearAllErrors();
+      clearSendError();
       render();
       focusStepHeading();
     });

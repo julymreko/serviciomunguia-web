@@ -188,6 +188,7 @@
             </label>
             <p class="sm-booking-error" id="sm-booking-err-privacy" aria-live="polite"></p>
           </div>
+          <div class="sm-booking-turnstile" data-sm-booking-turnstile data-sitekey="{{ turnstile.sitekey }}"></div>
         </div>
 
         <div class="sm-booking-confirmation" data-sm-booking-confirmation hidden>
@@ -202,6 +203,13 @@
 
         <div class="sm-booking-footer" data-sm-booking-footer>
           <p class="sm-booking-footer__error" aria-live="polite" data-sm-booking-summary-error></p>
+          <div class="sm-booking-send-error" data-sm-booking-send-error role="alert" hidden>
+            <p class="sm-booking-send-error__text" data-sm-booking-send-error-text></p>
+            <div class="sm-booking-send-error__actions">
+              <a class="sm-booking-confirmation__link sm-booking-confirmation__link--primary" href="https://wa.me/525515908025?text=Hola%2C%20quiero%20solicitar%20un%20servicio%20de%20diagn%C3%B3stico%20para%20mi%20lavadora%20o%20refrigerador.">Escribir por WhatsApp</a>
+              <a class="sm-booking-confirmation__link sm-booking-confirmation__link--outline" href="tel:+525515908025">Llamar</a>
+            </div>
+          </div>
           <div class="sm-booking-footer__actions">
             <button type="button" class="sm-booking-btn sm-booking-btn--outline" data-sm-booking-back>Atrás</button>
             <button type="button" class="sm-booking-btn sm-booking-btn--primary" data-sm-booking-next>Continuar</button>
